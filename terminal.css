@@ -1,32 +1,32 @@
-/* ── Mode Toggle (always visible, above both views) ── */
+/* ── Mode Toggle ──
+   One fixed-position button shared by both views, so it sits in exactly the
+   same spot: 16px from the right, centered in the 48px top bar (the terminal
+   title bar and the web nav are both 48px, with a 1px bottom border, so the
+   center is 23.5px; the button is 21px tall, so top is 13px). */
 #mode-toggle {
   position: fixed;
-  top: 14px;
+  top: 13px;
   right: 16px;
-  z-index: 9999;
-  background: #161b22;
-  border: 1px solid #30363d;
-  color: #7ee787;
-  padding: 5px 12px;
-  font-family: 'SF Mono', 'Monaco', 'Menlo', 'Courier New', monospace;
-  font-size: 12px;
-  letter-spacing: 0.05em;
+  z-index: 150;
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: transparent;
+  font: 11px/1 'SF Mono', SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  letter-spacing: 0;
+  white-space: nowrap;
   cursor: pointer;
-  border-radius: 4px;
-  line-height: 1.4;
-  transition: background 0.15s;
 }
-#mode-toggle:hover { background: #21262d; }
+#mode-toggle:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
 
-#mode-toggle.web-mode {
-  background: rgba(250, 250, 252, 0.96);
-  border-color: #c9c9d8;
-  color: #5b3fd9;
-}
-#mode-toggle.web-mode:hover { background: #f2f2f7; }
+/* Terminal colors */
+.term-titlebar #mode-toggle { color: var(--t-green); }
+.term-titlebar #mode-toggle:hover { background: var(--t-green); color: var(--t-bg); }
 
-/* Give the nav breathing room for the toggle button in web mode */
-#web-view nav { padding-right: 130px; }
+/* Web colors */
+#mode-toggle.web-mode { color: #17151F; }
+#mode-toggle.web-mode:hover { background: #17151F; color: #FFFFFF; }
+#mode-toggle.web-mode:focus-visible { outline-color: #5A3FD6; }
 
 /* ── View visibility ── */
 #terminal-view.hidden,
@@ -34,26 +34,43 @@
 
 /* ── Terminal View ── */
 #terminal-view {
+  /* Colors */
+  --t-bg: #000000;
+  --t-fg: #00FF00;           /* portrait, command output */
+  --t-dim: #008000;          /* rules and borders */
+  --t-green: #7ee37e;        /* bright green: first bio paragraph, menu, prompt */
+  --t-green-dim: #3f9a4a;    /* dim green: following bio paragraphs */
+  --t-logo: #5fd7ff;
+  --t-spark: #ffffff;
+
+  /* Sizes */
+  --t-text: 13px;            /* bio, menu, prompt */
+  --t-small: 12px;           /* hint, title, toggle */
+  --t-portrait: 11.5px;      /* ASCII portrait, tuned to match the text column's height */
+  --t-banner: 9px;           /* "Irene" banner */
+  --t-pad-x: 2rem;           /* left edge shared by the hero, the output and the prompt */
+
   position: fixed;
   inset: 0;
-  background: #0d1117;
+  background: var(--t-bg);
   display: flex;
   flex-direction: column;
-  font-family: 'SF Mono', 'Monaco', 'Menlo', 'Cascadia Code', 'Courier New', monospace;
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: #c9d1d9;
+  font-family: 'SF Mono', SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  font-size: var(--t-text);
+  line-height: 1.5;
+  color: var(--t-fg);
 }
+#terminal-view ::selection { background: var(--t-fg); color: var(--t-bg); }
 
 /* ── Title bar ── */
 .term-titlebar {
-  height: 38px;
-  background: #161b22;
-  border-bottom: 1px solid #30363d;
+  position: relative;
+  height: 48px;
+  background: var(--t-bg);
+  border-bottom: 1px solid var(--t-dim);
   display: flex;
   align-items: center;
-  padding: 0 14px;
-  gap: 10px;
+  padding: 0 16px;
   flex-shrink: 0;
   user-select: none;
 }
@@ -67,24 +84,18 @@
 .dot-yellow { background: #febc2e; }
 .dot-green  { background: #28c840; }
 .term-title {
-  flex: 1;
-  font-size: 12px;
-  color: #8b949e;
-  text-align: center;
-  /* leave room for the fixed mode-toggle button */
-  padding-right: 130px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 12.5px;
+  line-height: 1;
+  color: var(--t-green);
+  white-space: nowrap;
 }
 
-/* ── Main flex area ── */
+/* ── Output + prompt ── */
 .term-main {
-  flex: 1;
-  display: flex;
-  overflow: hidden;
-  min-height: 0;
-}
-
-/* ── Left: output + input ── */
-.term-content {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -93,53 +104,156 @@
 }
 
 #term-output {
+  position: relative;
   flex: 1;
   overflow-y: auto;
-  padding: 18px 22px 10px;
-  scroll-behavior: smooth;
+  padding: 0 var(--t-pad-x) 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--t-dim) transparent;
 }
-#term-output::-webkit-scrollbar { width: 6px; }
-#term-output::-webkit-scrollbar-track { background: transparent; }
-#term-output::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+
+/* ── Welcome screen ──
+   One tight block: portrait | banner + bio + menu, bottoms aligned.
+   #term-output supplies the 2rem side padding, so the hero, later command
+   output and the prompt all share one left edge. */
+.t-welcome {
+  display: grid;
+  grid-template-columns: auto minmax(0, 46ch);
+  column-gap: 2.5rem;
+  align-items: end;
+  justify-content: start;   /* keep the auto column at the portrait's width */
+  max-width: 1000px;
+  padding: 3rem 0;
+}
+.t-side { display: flex; flex-direction: column; }
+.t-portrait {
+  margin: 0;
+  font: inherit;
+  /* Full size when there's room; on mid-width screens it shrinks so the text
+     column keeps its 46ch (≈360px). 65 columns ≈ 39.2em. */
+  font-size: min(var(--t-portrait), calc((100vw - 2 * var(--t-pad-x) - 2.5rem - 360px) / 39.2));
+  line-height: 1;
+  color: var(--t-fg);
+}
+.t-portrait-line { display: block; white-space: pre; }
+.t-unprinted { visibility: hidden; }
+
+/* The sparkles are characters inside this <pre>, so they scale and move with
+   the banner. */
+.t-logo {
+  margin: 0 0 1.25rem;
+  font: inherit;
+  font-size: var(--t-banner);
+  line-height: 1.1;
+  color: var(--t-logo);
+}
+.t-spark {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+  color: var(--t-spark);
+}
+
+.t-intro {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--t-text);
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+.t-intro p { margin: 0 0 1em; color: var(--t-green-dim); }
+.t-intro p:first-child { color: var(--t-green); }
+.t-intro p:last-of-type { margin-bottom: 0; }
+
+.t-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 2rem;
+  margin-top: 1.25rem;
+  font-size: var(--t-text);
+}
+.t-menu-item {
+  position: relative;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--t-green);
+  cursor: pointer;
+}
+/* The marker hangs left of the label, so it takes no room in the row */
+.t-menu-mark {
+  position: absolute;
+  right: 100%;
+  margin-right: 1ch;
+  visibility: hidden;
+}
+.t-menu-item.selected { color: var(--t-logo); font-weight: 700; }
+.t-menu-item.selected .t-menu-mark { visibility: visible; }
+.t-menu-item:hover { color: var(--t-logo); }
+
+.t-hint {
+  grid-column: 1 / -1;
+  margin: 1.5rem 0 0;
+  font-size: var(--t-small);
+  color: var(--t-green);
+  opacity: 0.55;
+}
 
 /* ── Output line types ── */
 .t-line {
   white-space: pre-wrap;
   word-break: break-word;
-  min-height: 1.65em;
+  min-height: 1.5em;
 }
-.t-name  { color: #e6edf3; font-size: 17px; font-weight: 600; }
-.t-role  { color: #7ee787; }
-.t-bio   { color: #8b949e; }
-.t-dim   { color: #484f58; }
-.t-head  { color: #e6edf3; font-weight: 600; }
-.t-cmd   { color: #79c0ff; }
-.t-idx   { color: #484f58; }
-.t-proj-title { color: #e6edf3; }
-.t-skill-cat  { color: #79c0ff; display: inline-block; min-width: 110px; }
-.t-link  { color: #58a6ff; text-decoration: none; }
-.t-link:hover { text-decoration: underline; }
-.t-error { color: #f85149; }
-.t-echo .t-prompt-label { color: #7ee787; }
-.t-echo .t-typed { color: #c9d1d9; }
-.t-proj-row { cursor: pointer; border-radius: 4px; }
-.t-proj-row:hover { background: #161b22; }
-.pad { padding-left: 16px; }
+.t-prose { max-width: 72ch; }
+.t-dim   { color: var(--t-dim); }
+.t-rule  { white-space: nowrap; overflow: hidden; }
+.t-head  { font-weight: 700; }
+.t-row   { display: flex; padding-left: 2ch; }
+.t-entry { margin-bottom: 0.75em; max-width: 90ch; }
+.t-label { flex: 0 0 16ch; color: var(--t-logo); }
+.t-row > :last-child { min-width: 0; }
+.t-link  { color: var(--t-fg); text-underline-offset: 3px; }
+.t-link:hover { background: var(--t-fg); color: var(--t-bg); }
+.t-prompt-label { color: var(--t-fg); }
 
-/* ── Input row ── */
+.t-proj-row {
+  display: flex;
+  gap: 2ch;
+  width: 100%;
+  padding: 0 2ch;
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--t-fg);
+  text-align: left;
+  cursor: pointer;
+}
+.t-idx { color: var(--t-dim); }
+.t-proj-row:hover,
+.t-proj-row:hover .t-dim,
+.t-proj-row:hover .t-idx { background: var(--t-fg); color: var(--t-bg); }
+
+.t-menu-item:focus-visible,
+.t-proj-row:focus-visible,
+.t-link:focus-visible { outline: 1px solid var(--t-fg); outline-offset: 2px; }
+
+/* ── Prompt bar ── */
 .term-input-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 22px 14px;
+  height: 44px;
+  padding: 0 var(--t-pad-x);
   flex-shrink: 0;
-  border-top: 1px solid #21262d;
+  border-top: 1px solid var(--t-dim);
+  font-size: var(--t-text);
 }
 .term-prompt-label {
-  color: #7ee787;
+  color: var(--t-green);
   white-space: nowrap;
   flex-shrink: 0;
-  font-size: 13.5px;
 }
 #term-input {
   flex: 1;
@@ -147,61 +261,25 @@
   background: transparent;
   border: none;
   outline: none;
-  color: #c9d1d9;
+  color: var(--t-green);
   font-family: inherit;
-  font-size: 13.5px;
-  caret-color: #7ee787;
-}
-
-/* ── Right: quick-command sidebar ── */
-.term-sidebar {
-  width: 220px;
-  flex-shrink: 0;
-  border-left: 1px solid #21262d;
-  overflow-y: auto;
-  padding: 16px 12px;
-}
-.term-sidebar::-webkit-scrollbar { width: 4px; }
-.term-sidebar::-webkit-scrollbar-thumb { background: #30363d; border-radius: 2px; }
-
-.sidebar-section { margin-bottom: 22px; }
-.sidebar-label {
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #484f58;
-  margin-bottom: 8px;
-  padding: 0 4px;
-}
-.sidebar-btn {
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  border: 1px solid transparent;
-  color: #8b949e;
-  font-family: inherit;
-  font-size: 12.5px;
-  padding: 5px 8px;
-  border-radius: 4px;
-  cursor: pointer;
-  margin-bottom: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: background 0.1s, color 0.1s, border-color 0.1s;
-}
-.sidebar-btn:hover {
-  background: #161b22;
-  border-color: #30363d;
-  color: #e6edf3;
+  font-size: var(--t-text);
+  caret-color: var(--t-green);
 }
 
 /* ── Responsive ── */
-@media (max-width: 640px) {
-  .term-sidebar { display: none; }
-  #term-output { padding: 14px 16px 8px; }
-  .term-input-row { padding: 8px 16px 12px; }
-  .term-title { padding-right: 0; }
-  #web-view nav { padding-right: 110px; }
+@media (max-width: 760px) {
+  #terminal-view { --t-pad-x: 1.25rem; }
+  .t-welcome { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; padding: 2rem 0; }
+  /* Shrinks only if the screen is too narrow for 65 columns at full size */
+  .t-portrait { font-size: min(var(--t-portrait), calc((100vw - 2.5rem) / 39.5)); }
+}
+
+@media (max-width: 480px) {
+  .term-title { display: none; }
+}
+
+/* Keeps iOS from zooming the page when the prompt is tapped */
+@media (pointer: coarse) {
+  #term-input { font-size: 16px; }
 }
