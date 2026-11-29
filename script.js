@@ -161,6 +161,17 @@ function stackText(p, count) {
   return p.tags.slice(0, count).map(escapeHtml).join(' / ');
 }
 
+// Web-only hero content. The bio drops its third paragraph (Italy, Macalester)
+// because the "at a glance" list beside it covers those facts; the terminal
+// keeps all three paragraphs.
+const webAbout = about.slice(0, 2);
+
+const glance = [
+  { label: "Studying", value: "CS & Chemistry, Macalester \u201928" },
+  { label: "From", value: "Italy" },
+  { label: "Based in", value: "Saint Paul, MN" },
+];
+
 // The shared data separates parts with a middle dot (the terminal shows it).
 // The web view doesn't: these helpers reword it for the web only.
 const DOT = ' \u00B7 ';
@@ -177,7 +188,7 @@ function projectContext(meta) {
 function renderWebView() {
   const keys = Object.keys(projects);
 
-  setHtml('about-text', paragraphs(about));
+  setHtml('about-text', paragraphs(webAbout));
 
   setHtml('experience-list', experience.map(e => `
     <li>
@@ -188,11 +199,8 @@ function renderWebView() {
         <p>${escapeHtml(e.desc)}</p>
       </div>
     </li>`).join(''));
-  const [school, date = ''] = education.school.split(DOT);
-  document.getElementById('edu-degree').textContent = education.degree;
-  document.getElementById('edu-school').textContent = school;
-  document.getElementById('edu-date').textContent = date;
-  document.getElementById('edu-date').hidden = !date;
+  setHtml('glance', glance.map(g => `
+    <div><dt>${escapeHtml(g.label)}</dt><dd>${escapeHtml(g.value)}</dd></div>`).join(''));
 
   document.getElementById('project-count').textContent = `${keys.length} projects`;
 

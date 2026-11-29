@@ -110,15 +110,7 @@ nav {
      on screens narrower than about 1300px */
   padding-right: max(var(--gutter), min(130px, calc(650px - 50vw)));
 }
-.nav-name {
-  margin-right: auto;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ink);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.nav-links { display: flex; gap: 24px; }
+.nav-links { display: flex; gap: 24px; margin-left: auto; }
 .nav-links a {
   font-size: 14px;
   color: var(--ink);
@@ -131,23 +123,23 @@ nav {
 /* ── Hero ── */
 .opening {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   gap: var(--gap);
 }
-/* Photo with education underneath, centered as one block */
+/* Photo above a short "at a glance" list. Both hero cards center their
+   content vertically, so the space above and below matches. */
 .tile-photo {
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: 16px;
   background: var(--lav);
-  text-align: center;
 }
 .photo {
   flex-shrink: 0;
-  width: 140px;
-  height: 140px;
+  align-self: center;
+  width: 104px;
+  height: 104px;
+  margin-bottom: 20px;
   border-radius: 50%;
   object-fit: cover;
   background: var(--lav);
@@ -168,9 +160,18 @@ nav {
 .about-text { max-width: 62ch; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
 .about-text p + p { margin-top: 8px; }
 
-.edu p + p { margin-top: 2px; }
-.edu-degree { font-size: var(--text); font-weight: 600; line-height: 1.4; color: var(--ink); }
-.edu-line { font-size: var(--text-2); line-height: 1.4; color: var(--ink-2); }
+.glance { display: grid; row-gap: 8px; }
+.glance > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: baseline;   /* label sits on the value's first line */
+}
+.glance dt { font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--ink-3); }
+.glance dd { font-size: var(--text-2); line-height: 1.4; color: var(--ink); }
+
+.tile-about { display: flex; flex-direction: column; justify-content: center; }
+.tile-about .name { align-self: flex-start; }
 
 .pill {
   display: inline-flex;
@@ -476,6 +477,10 @@ nav {
 /* ── Responsive ── */
 @media (max-width: 599px) {
   .contact-rows > div { grid-template-columns: minmax(0, 1fr); }
+  /* Photo and list side by side to save height */
+  .tile-photo { flex-direction: row; align-items: center; gap: 16px; }
+  .photo { width: 88px; height: 88px; margin-bottom: 0; }
+  .glance { flex: 1; min-width: 0; }
 }
 
 @media (max-width: 899px) {
