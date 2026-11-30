@@ -119,7 +119,7 @@ const skills = [
 
 const certifications = [
   { org: "CodePath", name: "Technical Interview Prep (TIP102)", desc: "Data structures, algorithms, and problem-solving strategies for technical interviews." },
-  { org: "CodePath", name: "Cybersecurity (CYB102)", desc: "Foundations of cybersecurity — threats, defenses, and security analysis techniques.",
+  { org: "CodePath", name: "Cybersecurity (CYB102)", desc: "Foundations of cybersecurity: threats, defenses, and security analysis techniques.",
     link: { label: "View capstone presentation", href: "https://docs.google.com/presentation/d/1LrnoveYxCE0asahI9cYsAR78xHnWIgcIhP98foIY_zA/edit" } },
   { org: "CodePath", name: "Advanced Web Development (WEB103)", desc: "Full-stack web engineering: REST APIs, authentication, databases, and deployment. Final project: CodeFolio." },
 ];
